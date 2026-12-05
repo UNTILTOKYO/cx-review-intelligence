@@ -142,6 +142,17 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .pop{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
 .pop.on{display:flex}
 .pop img{width:min(360px,90vw);height:auto;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+:root[data-brand=spotify] .wrap,:root[data-brand=spotify] .foot{text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 22px rgba(0,0,0,.55)}
+:root[data-brand=spotify] .stk i,:root[data-brand=spotify] .anno,:root[data-brand=spotify] .cc.a,:root[data-brand=spotify] .switch button[aria-pressed=true]{text-shadow:none}
+.bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:16px}
+.bc{padding:24px 26px;border-radius:var(--r);display:grid;gap:16px}
+.bc .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bc .top b{font:var(--wN) 20px/1.1 var(--fn);white-space:nowrap}
+.verdict{justify-self:start;padding:8px 14px;border-radius:18px;font:600 13px/1.35 var(--ft);background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.verdict.lead{background:color-mix(in srgb,var(--acc) 20%,transparent);border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.mini{width:100%;border-collapse:collapse;font-size:14px;margin:0}
+.mini th,.mini td{padding:8px 0;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.mini th:first-child,.mini td:first-child{text-align:left;color:var(--ink2)}
 @media(max-width:980px){.herorow,.row2{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.head{grid-template-columns:auto minmax(0,1fr)}.head .legend{grid-column:1/-1}.kpis{grid-template-columns:minmax(0,1fr)}.bar{position:static}.fig{height:320px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--ink3);flex:none}.switch{top:auto;bottom:12px;right:50%;transform:translateX(50%)}}
@@ -157,7 +168,6 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;d
   <header class="head">
     <div class="mark" aria-hidden="true"><span class="cx">CX</span><div class="eq" id="eq"></div><span class="mc">отзывы по дням</span></div>
     <div>
-      <p class="eyebrow" id="eyebrow">CX Review Intelligence · практика ИТМО</p>
       <h1 id="title">SoundCloud глазами пользователей</h1>
       <p class="sub" id="subtitle">Против Spotify · США · App Store и Google Play</p>
       <p class="cap" id="meta" style="margin-top:6px"></p>
@@ -184,6 +194,12 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;d
       <span class="hchip" id="heroChip"></span>
     </div>
     <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="mt" id="benchSec">
+    <p class="eyebrow">Продукт против конкурента · один магазин, один период</p>
+    <h2 id="benchTitle">Сравнение с конкурентом</h2>
+    <div class="bench" id="bench"></div>
   </section>
 
   <section class="glass panel mt">
@@ -318,7 +334,6 @@ function render(keepShown){if(!keepShown)shown=30;const rs=filtered();
   const comp=prods.find(p=>p!==FOCUS)||null;
   const G=groups(rs);G.forEach(g=>g.s=stats(g.rs));const ok=G.filter(g=>g.s),all=stats(rs);const d=rs.map(x=>x.date).sort();
   $('#title').textContent=BRAND==='spotify'?FOCUS:FOCUS+' глазами пользователей';
-  $('#eyebrow').textContent=BRAND==='spotify'?'Отчёт CX'+(comp?' · против '+comp:''):'CX Review Intelligence · практика ИТМО';
   $('#subtitle').textContent=(comp?'Против '+comp+' · ':'')+'США · App Store и Google Play';
   $('#meta').textContent=all?`N = ${rs.length} · ${ruD(d[0])} – ${ruD(d[d.length-1])} · сравнение: ${groupBy==='ps'?'продукты внутри каждого магазина':groupBy==='product'?'продукты':'магазины'}`:'';
   const leg=ok.map(g=>`<span class="chip"><i class="dot" style="background:${g.c}"></i>${esc(g.k)}</span>`).join('');
@@ -355,7 +370,20 @@ function render(keepShown){if(!keepShown)shown=30;const rs=filtered();
   const mx=Math.max(1,...tops.flatMap(t=>Object.values(t[1])));
   $('#painTitle').textContent=tops.length?'Чаще всего: '+(TOP[tops[0][0]]||tops[0][0]).toLowerCase():'На что жалуются';
   $('#pain').innerHTML=tops.length?tops.map(([t,o],i)=>`<div class="pi"><span class="n">${i+1}</span><span class="t">${esc(TOP[t]||t)}</span><div class="bars">${ok.map(g=>`<div class="bv"><div class="tr"><i style="width:${(o[g.k]||0)/mx*100}%;background:${g.c}"></i></div><span>${o[g.k]||0}</span></div>`).join('')}</div></div>`).join(''):'<p class="cap">Нет тем: в данных нет колонки topic или нет критических отзывов.</p>';
-  quotes(rs);DYN=ok;drawDyn();conclusions(rs,comp);table(rs)}
+  bench(rs,comp);quotes(rs);DYN=ok;drawDyn();conclusions(rs,comp);table(rs)}
+
+function bench(rs,comp){const sec=$('#benchSec'),box=$('#bench');const prods=[...new Set(rs.map(x=>x.product))];
+  if(!comp||prods.length<2){sec.hidden=true;box.innerHTML='';return}sec.hidden=false;
+  $('#benchTitle').textContent=`${FOCUS} против ${comp}`;
+  const P=PAL[BRAND],cf=P.prod[FOCUS]||P.fb[0],cc=P.prod[comp]||P.fb[1];
+  box.innerHTML=[...new Set(rs.map(x=>x.source))].sort().map(s=>{const a=stats(rs.filter(x=>x.product===FOCUS&&x.source===s)),b=stats(rs.filter(x=>x.product===comp&&x.source===s));
+    if(!a||!b)return'';const c=cmp(a,b),d=rs.filter(x=>x.source===s).map(x=>x.date).sort();
+    const bar=(name,v,col)=>`<div><div class="top"><span class="nm">${esc(name)}</span><b style="color:${col}">RSI ${esc(sg(v.rsi))}</b></div><div class="tr" style="height:12px"><i style="width:${Math.max(0,v.rsi)}%;background:${col}"></i></div></div>`;
+    const verdict=c.sig?`${c.d>0?FOCUS:comp} впереди на ${nf(Math.abs(c.d))} п. — больше погрешности разницы ±${nf(c.m,0)} п.`:`На равных: разница ${nf(Math.abs(c.d))} п. меньше погрешности разницы ±${nf(c.m,0)} п.`;
+    return`<div class="glass bc"><div class="top"><h3>${esc(s)}</h3><span class="cap">${esc(dm(d[0]))}–${esc(dm(d[d.length-1]))} · N ${a.n} и ${b.n}</span></div>${bar(FOCUS,a,cf)}${bar(comp,b,cc)}<span class="verdict${c.sig?' lead':''}">${esc(verdict)}</span>
+      <table class="mini"><tr><th></th><th style="color:${cf}">${esc(FOCUS)}</th><th style="color:${cc}">${esc(comp)}</th></tr>
+      <tr><td>Средняя оценка</td><td>${nf(a.mean,2)}</td><td>${nf(b.mean,2)}</td></tr><tr><td>Доля критиков</td><td>${nf(a.crit)}%</td><td>${nf(b.crit)}%</td></tr>
+      <tr><td>RSI по тексту</td><td>${esc(sg(a.tr))}</td><td>${esc(sg(b.tr))}</td></tr></table></div>`}).join('')||'<p class="cap">В выбранных магазинах нет отзывов обоих продуктов.</p>'}
 
 function eq(rs){const days=[...new Set(rs.map(x=>x.date))].sort().slice(-9);const n=days.map(d=>rs.filter(x=>x.date===d).length),mx=Math.max(1,...n);
   $('#eq').innerHTML=(n.length?n:[1,1,1]).map(v=>`<i style="height:${Math.max(8,v/mx*100)}%"></i>`).join('')}
