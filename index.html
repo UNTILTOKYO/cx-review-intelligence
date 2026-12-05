@@ -1,82 +1,170 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-brand="soundcloud">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CX Review Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Unbounded:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: analyst dashboard for a class defense, calm and exact
-   IDEA SoundCloud's dark player with an orange glow; glass panels per Apple HIG
-   PICTURE RSI by day per store, drawn large right under the KPIs
-   COLOUR near-black ground, SoundCloud orange #FF5500 leads, cyan #64D2FF supports, Apple system green/yellow/red for sentiment
-   TYPE Helvetica Neue throughout, tracking -3%
-   LAYOUT filters bar, KPI row, full-width chart, two columns of distributions, pain points, reviews; one column under 600px */
-:root{color-scheme:dark;--bg:#0d0d0f;--ink:#fff;--ink2:rgba(255,255,255,.64);--ink3:rgba(255,255,255,.42);--line:rgba(255,255,255,.14);--glass:rgba(255,255,255,.06);--track:rgba(255,255,255,.08);--or:#ff5500;--cy:#64d2ff;--pos:#30d158;--neu:#ffd60a;--crit:#ff453a}
+/* VOICE work: CX analyst landing for a class defense, two brand skins on one dataset
+   IDEA SoundCloud skin = Figma board 4:16 (dark glass, orange glow, Helvetica); Spotify skin = board 12:134 (Wrapped: holographic grain, lime/lavender/salmon)
+   PICTURE RSI by day with the problem period highlighted; logo mark = live equaliser of reviews per day
+   COLOUR per brand tokens below
+   TYPE SoundCloud: Helvetica Neue -3%; Spotify: Spotify Mix Wide/Unbounded + Spotify Mix/Figtree
+   LAYOUT header, filters, hero + KPI 2x2, chart, two-column rows, manual check, conclusions, reviews, data, footer */
+:root{--maxw:1312px}
+:root[data-brand=soundcloud]{color-scheme:dark;--bg:#0d0d0f;--ink:#fff;--ink2:rgba(255,255,255,.64);--ink3:rgba(255,255,255,.42);--acc:#ff5500;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--track:rgba(255,255,255,.08);--pos:#30d158;--neu:#ffd60a;--crit:#ff453a;--r:30px;--rt:26px;--fd:"Helvetica Neue",Helvetica,Arial,sans-serif;--fn:"Helvetica Neue",Helvetica,Arial,sans-serif;--ft:"Helvetica Neue",Helvetica,Arial,sans-serif;--heroBg:linear-gradient(135deg,#ff7a1a,#ff3300);--heroInk:#fff;--heroShadow:0 24px 64px -12px rgba(255,68,0,.45);--accCard:linear-gradient(135deg,#ff7a1a,#ff3300);--accInk:#fff;--glow:none;--wD:700;--wN:700}
+:root[data-brand=spotify]{color-scheme:dark;--bg:#1f1f1f;--ink:#d5ed8f;--ink2:rgba(213,237,143,.72);--ink3:rgba(213,237,143,.48);--acc:#d5ed8f;--glass:rgba(255,255,255,.05);--line:rgba(213,237,143,.16);--track:rgba(213,237,143,.12);--pos:#d5ed8f;--neu:#a8a7fb;--crit:#f89d98;--r:20px;--rt:20px;--fd:"Spotify Mix Wide","Unbounded",sans-serif;--fn:"Spotify Mix","Unbounded",sans-serif;--ft:"Spotify Mix","Figtree",sans-serif;--heroBg:rgba(255,255,255,.05);--heroInk:#d5ed8f;--heroShadow:0 16px 40px -10px rgba(0,0,0,.4);--accCard:#d5ed8f;--accInk:#111;--glow:0 0 4px rgba(204,235,117,.08),0 0 18px rgba(204,235,117,.3),0 0 36px rgba(204,235,117,.5);--wD:800;--wN:900}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.03em;overflow-x:clip;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(50vw 40vw at 0% 0%,rgba(255,90,0,.55),transparent 70%),radial-gradient(40vw 34vw at 100% 40%,rgba(255,42,0,.28),transparent 70%),radial-gradient(40vw 30vw at 20% 100%,rgba(255,122,26,.18),transparent 70%)}
-.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 64px}
-h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance}
-h2{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:700}
-.sub{color:var(--ink2);margin:0}
-.lead{font-size:17px;max-width:70ch;margin:14px 0 0}
-.glass{background:var(--glass);border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px -28px rgba(0,0,0,.7)}
-.panel{padding:24px 26px}
-.bar{position:sticky;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:14px 18px;margin:26px 0 22px;border-radius:22px}
-.bar label{display:grid;gap:4px;font-size:13px;color:var(--ink2)}
-select,input[type=date],input[type=search]{font:inherit;font-size:16px;letter-spacing:-.01em;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
-select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
-button,.btn{font:inherit;font-size:15px;letter-spacing:-.02em;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
-button:hover,.btn:hover{background:rgba(255,255,255,.16)}
-.btn-or{background:linear-gradient(135deg,#ff7a1a,#ff3300);border-color:transparent;font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
-.kpi{padding:18px 20px}
-.kpi .l{font-size:13px;color:var(--ink2)}
-.vals{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}
-.v b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.05;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.v span,.cap{font-size:13px;color:var(--ink3)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
-.hero{background:linear-gradient(135deg,#ff7a1a,#ff3300);border-radius:30px;padding:26px 28px;box-shadow:0 30px 70px -30px rgba(255,68,0,.7);margin-bottom:16px}
-.hero p{margin:0;font-size:clamp(18px,2vw,22px);line-height:1.3;font-weight:500;max-width:62ch}
-.hero .cap{color:rgba(255,255,255,.85);display:block;margin-top:8px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
-.fig{position:relative;height:380px;margin-top:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ft);letter-spacing:-.02em;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background .35s}
+:root[data-brand=soundcloud] body{letter-spacing:-.03em}
+.page{position:relative;overflow:hidden;min-height:100vh}
+.sc-glow{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(48vw 38vw at 0 0,rgba(255,90,0,.6),transparent 70%),radial-gradient(40vw 34vw at 100% 22%,rgba(255,42,0,.3),transparent 70%),radial-gradient(44vw 34vw at 10% 55%,rgba(255,122,26,.2),transparent 70%),radial-gradient(36vw 30vw at 95% 80%,rgba(100,210,255,.12),transparent 70%)}
+.sp-bg{position:absolute;left:0;width:100%;aspect-ratio:1080/1920;background-size:100% 100%;pointer-events:none;z-index:0;display:none}
+.sp-bg.b1{top:-9vw;background-image:url(assets/wrapped-bg-1.jpg)}
+.sp-bg.b2{top:56%;background-image:url(assets/wrapped-bg-2.jpg)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+:root[data-brand=spotify] .sc-glow{display:none}
+:root[data-brand=spotify] .sp-bg,:root[data-brand=spotify] .grain{display:block}
+.wrap{position:relative;z-index:1;max-width:calc(var(--maxw) + 2*max(4vw,16px));margin:0 auto;padding:clamp(24px,4vw,64px) max(4vw,16px) 40px}
+h1,h2,h3{margin:0;font-family:var(--fd);font-weight:var(--wD);color:var(--ink)}
+h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+:root[data-brand=spotify] h1{font-size:clamp(40px,6vw,76px)}
+h2{font-size:clamp(20px,2vw,26px);line-height:1.15;letter-spacing:-.03em}
+:root[data-brand=spotify] h2{font-size:clamp(17px,1.6vw,22px)}
+h3{font-size:16px;line-height:1.25}
+.eyebrow{font:700 12px/1.2 var(--ft);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+:root[data-brand=spotify] .eyebrow{text-transform:none;letter-spacing:0;font-size:13px}
+.sub{color:var(--ink2);margin:6px 0 0}
+.cap{font-size:12.5px;color:var(--ink3)}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 48px -8px rgba(0,0,0,.35)}
+.panel{padding:clamp(20px,2.4vw,30px) clamp(18px,2.4vw,32px)}
+.mt{margin-top:24px}
+.switch{position:fixed;top:14px;right:14px;z-index:60;display:flex;padding:4px;border-radius:999px;background:rgba(20,20,20,.6);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.switch button{font:600 14px/1 var(--ft);letter-spacing:-.01em;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink2);cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--acc);color:#111}
+:root[data-brand=soundcloud] .switch button[aria-pressed=true]{color:#fff}
+.switch button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,2.4vw,32px);align-items:end;padding-top:24px}
+.mark{position:relative;width:clamp(104px,13vw,170px);aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:var(--heroShadow)}
+:root[data-brand=soundcloud] .mark{background:linear-gradient(135deg,#ff7a1a,#ff3300)}
+:root[data-brand=spotify] .mark{border-radius:10px;background:#1f1f1f url(assets/wrapped-cover.jpg) center/cover;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.mark .cx{position:absolute;left:12%;top:9%;font:var(--wN) clamp(22px,2.6vw,34px)/1 var(--fn);letter-spacing:-.04em;color:#fff}
+:root[data-brand=spotify] .mark .cx{color:#d5ed8f;text-shadow:var(--glow)}
+.mark .eq{position:absolute;left:12%;right:12%;bottom:18%;height:46%;display:flex;align-items:flex-end;gap:5%}
+.mark .eq i{flex:1;border-radius:3px;background:#fff;opacity:.92}
+:root[data-brand=spotify] .mark .eq i{background:#d5ed8f}
+.mark .mc{position:absolute;left:12%;bottom:6%;font:500 10px/1 var(--ft);color:rgba(255,255,255,.85)}
+:root[data-brand=spotify] .mark .mc{color:rgba(213,237,143,.8)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font:500 14px/1 var(--ft);color:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.play{display:none;width:56px;height:56px;border-radius:50%;background:#d5ed8f;align-items:center;justify-content:center;flex:none}
+:root[data-brand=spotify] .play{display:inline-flex}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.bar{position:sticky;top:10px;z-index:20;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:14px 18px;margin:24px 0;border-radius:22px}
+.bar label{display:grid;gap:4px;font-size:12.5px;color:var(--ink2)}
+select,input[type=date],input[type=search]{font:16px var(--ft);letter-spacing:-.01em;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
+select option{background:#222;color:#fff}
+button.btn,label.btn{font:600 15px/1 var(--ft);letter-spacing:-.01em;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:12px 18px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center}
+.btn.acc{background:var(--accCard);color:var(--accInk);border-color:transparent}
+.herorow{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px}
+.hero{border-radius:32px;padding:clamp(22px,2.6vw,34px);background:var(--heroBg);color:var(--heroInk);box-shadow:var(--heroShadow);display:flex;flex-direction:column;gap:16px}
+:root[data-brand=spotify] .hero{border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.hero .eyebrow{color:inherit;opacity:.9}
+.bign{display:flex;flex-wrap:wrap;gap:12px 40px}
+.bign b{display:block;font:var(--wN) clamp(48px,6vw,72px)/1 var(--fn);letter-spacing:-.04em;white-space:nowrap;text-shadow:var(--glow)}
+.bign span{font:500 17px/1.3 var(--ft)}
+.hero p{margin:0;font-size:16px;line-height:1.45}
+.hchip{align-self:flex-start;display:inline-block;padding:8px 14px;border-radius:18px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);font:500 14px/1.35 var(--ft)}
+:root[data-brand=spotify] .hchip{background:rgba(213,237,143,.12);border-color:rgba(213,237,143,.3)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.kpi{padding:20px 22px;border-radius:var(--rt)}
+.kpi .l{font-size:12.5px;color:var(--ink2)}
+.vals{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+.v b{display:block;font:var(--wN) clamp(24px,2.6vw,34px)/1.05 var(--fn);letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:var(--glow)}
+:root[data-brand=spotify] .v b{font-size:clamp(20px,2.2vw,28px)}
+.v span{font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:5px;margin-top:4px}
+.fig{position:relative;height:400px;margin-top:16px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:13px;color:var(--ink2)}
+svg text{font:12.5px var(--ft);fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend2{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:12.5px;color:var(--ink2)}
+.legend2 span{display:inline-flex;align-items:center;gap:6px}
+.anno{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:18px;background:var(--acc);color:#fff;font:600 13px/1.35 var(--ft)}
+:root[data-brand=spotify] .anno{color:#111}
+.row2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px}
 .rows{display:grid;gap:12px;margin-top:16px}
-.r{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr);gap:4px 14px;align-items:center}
-.r .nm{font-size:14px;font-weight:500}
+.r{display:grid;grid-template-columns:minmax(60px,max-content) minmax(0,1fr);gap:4px 14px;align-items:center}
+.nm{font:600 14px/1.3 var(--ft)}
 .tr{height:9px;border-radius:9px;background:var(--track);overflow:hidden;margin:3px 0}
 .tr i{display:block;height:100%;border-radius:9px}
-.bv{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.bv{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .bv span{text-align:right;white-space:nowrap}
 .stk{display:flex;height:26px;border-radius:9px;overflow:hidden;margin:6px 0 2px}
-.stk i{display:flex;align-items:center;padding-left:8px;font-style:normal;font-size:12px;color:#0d0d0f;font-weight:600;white-space:nowrap;overflow:hidden}
+.stk i{display:flex;align-items:center;padding-left:8px;font-style:normal;font:600 12px var(--ft);color:#111;white-space:nowrap;overflow:hidden}
+.pain{margin-top:12px}
+.pi{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.pi:last-child{border-bottom:1px solid var(--line)}
+.pi .n{font:400 15px/1.4 var(--ft);color:var(--ink2)}
+.pi .t{font:var(--wD) 16px/1.3 var(--fd);letter-spacing:-.02em}
+.pi .bars{grid-column:2}
+.quote{padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line);margin-top:12px}
+.quote q{display:block;font:var(--wD) 16px/1.35 var(--fd);letter-spacing:-.02em;quotes:"«" "»"}
+.quote .m{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--ink2)}
+.tag{padding:3px 9px;border-radius:999px;font-size:12px;color:var(--crit);background:color-mix(in srgb,var(--crit) 18%,transparent)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
-th{text-align:left;font-weight:500;color:var(--ink3);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
-td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+th{text-align:left;font-weight:500;color:var(--ink3);font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
 td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;white-space:nowrap}
+.mc-sel{min-height:40px;padding:6px 10px;font-size:15px;border-style:dashed;border-color:var(--acc)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.empty{color:var(--ink3);padding:20px 0}
-details{margin-top:16px}
-summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:16px}
+.cc{padding:26px;border-radius:var(--r)}
+.cc.a{background:var(--accCard);color:var(--accInk);box-shadow:var(--heroShadow)}
+.cc.a h3,.cc.a li{color:var(--accInk)}
+.cc .no{font:var(--wN) 34px/1 var(--fn);letter-spacing:-.03em;color:var(--acc);margin-bottom:10px}
+.cc.a .no{color:var(--accInk)}
+.cc ul{margin:12px 0 0;padding-left:18px;display:grid;gap:10px}
+.cc li{font-size:15px;line-height:1.45;color:var(--ink2)}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
 .q div{background:rgba(255,255,255,.05);border-radius:14px;padding:10px 12px}
-.q b{display:block;font-size:22px}
-.note{font-size:13px;color:var(--ink3);margin-top:28px;max-width:90ch}
-@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}.bar{position:static}}
-@media(max-width:600px){.fig{height:300px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--ink3);flex:none}}
-@media(prefers-reduced-motion:no-preference){.tr i,.stk i{transition:width .4s ease}}
+.q b{display:block;font:var(--wN) 22px/1.1 var(--fn)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.foot{position:relative;z-index:1;max-width:calc(var(--maxw) + 2*max(4vw,16px));margin:0 auto;padding:30px max(4vw,16px) 80px}
+.foot .big{font:var(--wD) clamp(26px,5vw,64px)/1.05 var(--fd);letter-spacing:-.04em;color:var(--ink)}
+.foot p{max-width:90ch}
+.egg{font:400 15px/1 "Hiragino Sans","PingFang TC","Noto Sans TC",sans-serif;letter-spacing:.04em;color:var(--ink3);background:none;border:0;padding:10px 0;cursor:pointer;min-height:44px}
+.egg:hover{color:var(--acc)}
+.pop{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
+.pop.on{display:flex}
+.pop img{width:min(360px,90vw);height:auto;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+@media(max-width:980px){.herorow,.row2{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.head{grid-template-columns:auto minmax(0,1fr)}.head .legend{grid-column:1/-1}.kpis{grid-template-columns:minmax(0,1fr)}.bar{position:static}.fig{height:320px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--ink3);flex:none}.switch{top:auto;bottom:12px;right:50%;transform:translateX(50%)}}
+@media(prefers-reduced-motion:no-preference){.tr i,.stk i{transition:width .45s ease}}
 </style>
 </head>
 <body>
+<div class="switch" role="group" aria-label="Тема"><button type="button" id="tSC" aria-pressed="true">SoundCloud</button><button type="button" id="tSP" aria-pressed="false">Spotify</button></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="page">
+<div class="sc-glow" aria-hidden="true"></div><div class="sp-bg b1" aria-hidden="true"></div><div class="sp-bg b2" aria-hidden="true"></div>
 <div class="wrap">
-  <h1>SoundCloud и Spotify: что пишут пользователи</h1>
-  <p class="sub">CX Review Intelligence · США · App Store и Google Play · индекс клиентских отзывов, тональность текста и темы проблем</p>
+  <header class="head">
+    <div class="mark" aria-hidden="true"><span class="cx">CX</span><div class="eq" id="eq"></div><span class="mc">отзывы по дням</span></div>
+    <div>
+      <p class="eyebrow" id="eyebrow">CX Review Intelligence · практика ИТМО</p>
+      <h1 id="title">SoundCloud глазами пользователей</h1>
+      <p class="sub" id="subtitle">Против Spotify · США · App Store и Google Play</p>
+      <p class="cap" id="meta" style="margin-top:6px"></p>
+    </div>
+    <div class="legend" id="legendTop"></div>
+  </header>
+  <div class="actions"><span class="play" aria-hidden="true"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M2 1.5 18.5 11 2 20.5Z" fill="#111"/></svg></span><div class="legend" id="legendAct"></div></div>
 
   <div class="bar glass" role="group" aria-label="Фильтры">
     <label>Продукт<select id="fProd"></select></label>
@@ -85,58 +173,96 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
     <label>По<input type="date" id="fTo"></label>
     <label>Тема (ИИ)<select id="fTop"></select></label>
     <label>Группа по звёздам<select id="fGrp"><option value="">Все</option><option value="pos">Позитивные 4–5★</option><option value="neu">Нейтральные 3★</option><option value="crit">Критики 1–2★</option></select></label>
-    <button id="reset" type="button">Сбросить</button>
+    <button class="btn" id="reset" type="button">Сбросить</button>
   </div>
 
-  <div class="hero"><p id="finding">Загружаю данные…</p><span class="cap" id="scope"></span></div>
-  <div class="kpis" id="kpis"></div>
-
-  <section class="glass panel" style="margin-top:16px">
-    <h2>RSI по периодам</h2>
-    <p class="sub" id="dynSub">RSI по звёздам за каждый период; столбики снизу — число отзывов.</p>
-    <div class="fig" id="dyn"><svg aria-label="График RSI по периодам"></svg></div>
-    <div class="legend" id="dynLeg"></div>
+  <section class="herorow">
+    <div class="hero">
+      <p class="eyebrow" id="heroEyebrow">Индекс клиентских отзывов · по звёздам</p>
+      <div class="bign" id="heroNums"></div>
+      <p id="finding">Загружаю данные…</p>
+      <span class="hchip" id="heroChip"></span>
+    </div>
+    <div class="kpis" id="kpis"></div>
   </section>
 
-  <div class="grid2">
-    <section class="glass panel"><h2>Распределение 1–5★</h2><p class="sub">Доля отзывов с каждой оценкой</p><div class="rows" id="dist"></div><div class="legend" id="distLeg"></div></section>
-    <section class="glass panel"><h2>Звёзды и текст</h2><p class="sub">Три группы по звёздам и по тональности текста (ИИ, без неопределённых)</p><div class="rows" id="struct"></div>
-      <div class="legend"><span><i class="dot" style="background:var(--pos)"></i>Позитивные</span><span><i class="dot" style="background:var(--neu)"></i>Нейтральные</span><span><i class="dot" style="background:var(--crit)"></i>Критики</span></div></section>
+  <section class="glass panel mt">
+    <p class="eyebrow">Динамика RSI по дням</p>
+    <h2 id="dynTitle">RSI по дням</h2>
+    <p class="sub" id="dynSub"></p>
+    <div class="fig" id="dyn"><svg aria-label="График RSI по дням"></svg></div>
+    <div class="legend2" id="dynLeg"></div>
+    <span class="anno" id="anno" hidden></span>
+  </section>
+
+  <div class="row2 mt">
+    <section class="glass panel"><p class="eyebrow">Распределение 1–5★</p><h2>Оценки</h2><p class="sub">Доля отзывов с каждой оценкой, %</p><div class="rows" id="dist"></div><div class="legend2" id="distLeg"></div></section>
+    <section class="glass panel"><p class="eyebrow">Звёзды ≠ тональность текста</p><h2 id="structTitle">Звёзды и текст</h2><p class="sub">Три группы по звёздам и по тексту, размеченному ИИ без звёзд</p><div class="rows" id="struct"></div>
+      <div class="legend2"><span><i class="dot" style="background:var(--pos)"></i>Позитивные</span><span><i class="dot" style="background:var(--neu)"></i>Нейтральные</span><span><i class="dot" style="background:var(--crit)"></i>Критики</span></div></section>
   </div>
 
-  <section class="glass panel" style="margin-top:16px">
-    <h2>Pain points: темы критических отзывов</h2>
-    <p class="sub" id="painSub">Отзывы с критической тональностью текста по основной теме</p>
-    <div class="rows" id="pain"></div>
+  <div class="row2 mt">
+    <section class="glass panel"><p class="eyebrow">Pain points · темы критических отзывов</p><h2 id="painTitle">На что жалуются</h2><p class="sub" id="painSub"></p><div class="pain" id="pain"></div><div class="legend2" id="painLeg"></div></section>
+    <section class="glass panel"><p class="eyebrow">Когда звёзды обманывают</p><h2 id="mmTitle">Оценка и текст спорят</h2><p class="sub" id="mmSub"></p><div id="quotes"></div></section>
+  </div>
+
+  <section class="glass panel mt">
+    <p class="eyebrow">Проверка ИИ-разметки вручную</p>
+    <h2>10 отзывов: согласны ли вы с ИИ?</h2>
+    <p class="sub">Прочитайте текст, не глядя на звёзды, и выберите тональность в колонке «Вручную». Ответы сохраняются в этом браузере.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>№</th><th>Источник · ★</th><th>Отзыв</th><th>ИИ</th><th>Вручную</th></tr></thead><tbody id="mcBody"></tbody></table></div>
+    <p class="tools"><b id="mcScore">Совпало с ИИ: —</b><button class="btn" type="button" id="mcReset">Очистить ответы</button></p>
   </section>
 
-  <section class="glass panel" style="margin-top:16px">
-    <h2>Отзывы</h2>
+  <section class="mt">
+    <p class="eyebrow">Решение аналитика</p>
+    <h2>Что видно, что проверить, чего утверждать нельзя</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="glass panel mt">
+    <p class="eyebrow">Отзывы</p><h2>Таблица отзывов</h2>
     <div class="tools"><label style="flex:1 1 260px"><input type="search" id="fQ" placeholder="Поиск по тексту" style="width:100%" aria-label="Поиск по тексту"></label><span class="cap" id="tCount"></span></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Дата</th><th>Источник</th><th>Оценка</th><th>Текст (ИИ)</th><th>Тема</th><th>Отзыв</th></tr></thead><tbody id="tb"></tbody></table></div>
-    <div class="tools"><button id="more" type="button">Показать ещё 30</button></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Дата</th><th>Продукт · источник</th><th>Оценка</th><th>Текст (ИИ)</th><th>Тема</th><th>Отзыв</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="tools"><button class="btn" id="more" type="button">Показать ещё 30</button></div>
   </section>
 
-  <section class="glass panel" style="margin-top:16px">
-    <h2>Данные</h2>
-    <p class="sub">Загрузите один или несколько CSV (например, наш продукт и конкурента). Нужны колонки с оценкой, датой и текстом; названия вроде rating/score, date/at, text/content распознаются. Колонки sentiment_text и topic из ИИ-разметки необязательны.</p>
-    <div class="tools"><label class="btn btn-or" for="file">Загрузить CSV</label><input type="file" id="file" accept=".csv,text/csv" multiple hidden><button id="orig" type="button">Вернуть исходные данные</button><span class="cap" id="fileMsg"></span></div>
+  <section class="glass panel mt">
+    <p class="eyebrow">Данные</p><h2>Свои CSV и контроль качества</h2>
+    <p class="sub">Загрузите один или несколько CSV, например наш продукт и конкурента. Нужны колонки с оценкой, датой и текстом; названия вроде rating/score, date/at, text/content распознаются. Колонки sentiment_text и topic из ИИ-разметки необязательны.</p>
+    <div class="tools"><label class="btn acc" for="file">Загрузить CSV</label><input type="file" id="file" accept=".csv,text/csv" multiple hidden><button class="btn" id="orig" type="button">Вернуть исходные данные</button><span class="cap" id="fileMsg"></span></div>
     <details open><summary>Контроль качества</summary><div class="q" id="qual"></div></details>
   </section>
-
-  <p class="note">RSI = (позитивные 4–5★ − критики 1–2★) / все валидные оценки × 100; нейтральные (3★) в знаменателе. Это учебный индекс баланса оценок, не NPS и не CSAT. Погрешность — 95% интервал при данном N. Выводы относятся к массиву отзывов, а не ко всем пользователям: пишут в основном самые довольные и самые недовольные. Исходные данные: публичные отзывы App Store и Google Play (США), выгрузка 05.12.2026. SoundCloud — 250 последних отзывов в каждом магазине; Spotify — случайная выборка по 250 из всех отзывов за тот же период в том же магазине. Тональность и темы размечены ИИ по тексту без звёзд. При двух продуктах и двух магазинах продукты сравниваются внутри каждого магазина; погрешность разницы — 95% интервал для разницы двух RSI.</p>
 </div>
+<footer class="foot">
+  <div class="big">CX Review Intelligence · ИТМО</div>
+  <p class="cap">RSI = (позитивные 4–5★ − критики 1–2★) / все валидные оценки × 100; нейтральные (3★) в знаменателе. Учебный индекс баланса оценок, не NPS и не CSAT. Погрешность — 95% интервал; для разницы двух RSI — корень из суммы квадратов погрешностей. Данные: публичные отзывы App Store и Google Play (США), выгрузка 05.12.2026. SoundCloud — 250 последних отзывов в каждом магазине; Spotify — случайная выборка по 250 из всех отзывов за тот же период в том же магазине. Тональность и темы размечены ИИ по тексту без звёзд. Выводы относятся к массиву отзывов, а не ко всем пользователям.</p>
+  <button class="egg" type="button" id="egg" aria-label="Пасхалка" aria-haspopup="dialog">我陰森的倒影。</button>
+</footer>
+</div>
+<div class="pop" id="pop" role="dialog" aria-label="Пасхалка"><img id="eggImg" alt="Welcome to the E·B·K — пасхалка"></div>
 <script>
 {
-const TOP={ads:'Реклама',bugs_performance:'Сбои и зависания',forced_update_device:'Принудительное обновление',login_account:'Вход и аккаунт',pricing_subscription:'Подписка и цена',offline_downloads:'Офлайн и загрузки',catalog_availability:'Недоступные треки',library_playlists:'Библиотека и плейлисты',discovery_recs:'Рекомендации и поиск',ui_features:'Интерфейс и функции',creators_upload:'Загрузка для артистов',general_praise:'Общая похвала',general_negative:'Общий негатив',other:'Другое'};
-const COL=['#ff5500','#64d2ff','#bf5af2','#30d158','#ffd60a'];
+const TOP={ads:'Реклама',bugs_performance:'Сбои и зависания',forced_update_device:'Принудительное обновление',login_account:'Вход и аккаунт',pricing_subscription:'Подписка и лимиты',offline_downloads:'Офлайн и загрузки',catalog_availability:'Недоступные треки',library_playlists:'Библиотека и перемешивание',discovery_recs:'Рекомендации и Wrapped',ui_features:'Интерфейс и функции',creators_upload:'Загрузка для артистов',general_praise:'Общая похвала',general_negative:'Общий негатив',other:'Другое'};
+const HYP={ads:'частота и длина рекламы снижают оценку, проверить A/B-тестом на частоту показов',pricing_subscription:'лимиты бесплатного тарифа снижают оценку, сравнить с оттоком и конверсией в платную подписку',forced_update_device:'обновление отрезало старые устройства, проверить долю сессий на старых ОС и отток после релиза',bugs_performance:'сбои связаны с конкретными версиями, сравнить долю сессий без сбоев по версиям',catalog_availability:'недоступность треков уводит пользователей, проверить долю неудачных воспроизведений',login_account:'проблемы входа, проверить долю неудачных авторизаций по платформам',discovery_recs:'рекомендации и итоги года раздражают часть аудитории, проверить отказы от автоплея и жалобы после релиза',library_playlists:'перемешивание и библиотека работают не так, как ждут, проверить долю пропусков после shuffle',ui_features:'изменения интерфейса мешают, проверить путь к ключевым функциям в продуктовой аналитике',offline_downloads:'загрузки офлайн ломаются, проверить ошибки скачивания',creators_upload:'инструменты для артистов ограничены, опросить артистов о лимитах загрузки'};
 const ST={Positive:['Позитивный','var(--pos)'],Neutral:['Нейтральный','var(--neu)'],Critical:['Критический','var(--crit)']};
+const MANUAL=['14863513133','079a4a6e-00c9-4f80-b5ac-5b397939d8b0','14863172065','14861848056','d8daaae5-8cbf-4ec1-9ae3-3e4db2690d98','14863393320','b00e0ff4-4060-4bf4-8218-d73fe79ac778','c0ede1c7-1053-45ff-8a99-c023df261a3a','fb3d5beb-c7ed-4300-8240-a6f56a9ab8ca','4f70a73b-325d-402e-85b0-ef2d30f8eca6'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(x,d=1)=>x==null||isNaN(x)?'—':x.toFixed(d).replace('.',',');
 const sg=x=>x==null||isNaN(x)?'—':(x>0?'+':x<0?'−':'')+nf(Math.abs(x));
 const ruD=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
-let ALL=[],ORIG=null,Q={},groupBy='source',shown=30;
+const dm=d=>d?d.slice(8,10)+'.'+d.slice(5,7):'';
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+let ALL=[],ORIG=null,Q={},groupBy='source',shown=30,BRAND='soundcloud',DYN=[],FOCUS='SoundCloud';
+
+const PAL={soundcloud:{src:{'App Store':'#ff5500','Google Play':'#64d2ff'},prod:{SoundCloud:'#ff5500',Spotify:'#64d2ff'},light:{SoundCloud:'#ffa070',Spotify:'#b8ecff'},fb:['#ff5500','#64d2ff','#bf5af2','#30d158']},
+           spotify:{src:{'App Store':'#d5ed8f','Google Play':'#a8a7fb'},prod:{Spotify:'#d5ed8f',SoundCloud:'#f89d98'},light:{Spotify:'#a8a7fb',SoundCloud:'#ffcbbd'},fb:['#d5ed8f','#a8a7fb','#f89d98','#ffffff']}};
+function setBrand(b,save){BRAND=b==='spotify'?'spotify':'soundcloud';document.documentElement.dataset.brand=BRAND;
+  $('#tSC').setAttribute('aria-pressed',String(BRAND==='soundcloud'));$('#tSP').setAttribute('aria-pressed',String(BRAND==='spotify'));
+  if(save){store('cx-brand',BRAND);try{history.replaceState(null,'','#'+BRAND)}catch(e){}}
+  if(ALL.length){render(true);manual()}}
 
 function parseCSV(t){const rows=[];let row=[],f='',q=false;
   for(let i=0;i<t.length;i++){const c=t[i];
@@ -159,96 +285,155 @@ function load(parts){let raw=0,dup=0,bad=0,nodate=0,empty=0;const seen=new Set()
     if(!(Number.isInteger(x.rating)&&x.rating>=1&&x.rating<=5)){bad++;continue}
     if(!x.date){nodate++;continue}
     if(!x.text&&!x.title)empty++;rows.push(x)}}
-  ALL=rows;Q={raw,dup,bad,nodate,empty,n:rows.length};setup();render()}
-
+  ALL=rows;Q={raw,dup,bad,nodate,empty,n:rows.length};setup();render();quality();manual()}
 function opts(el,vals,lab){const cur=el.value;el.innerHTML='<option value="">Все</option>'+vals.map(v=>`<option value="${esc(v)}">${esc(lab?lab(v):v)}</option>`).join('');if(vals.includes(cur))el.value=cur}
 function setup(){const u=k=>[...new Set(ALL.map(x=>x[k]).filter(Boolean))].sort();
   opts($('#fProd'),u('product'));opts($('#fSrc'),u('source'));opts($('#fTop'),u('topic'),v=>TOP[v]||v);
   const d=ALL.map(x=>x.date).sort();$('#fFrom').value=d[0]||'';$('#fTo').value=d[d.length-1]||'';
   $('#fFrom').min=$('#fTo').min=d[0]||'';$('#fFrom').max=$('#fTo').max=d[d.length-1]||''}
-
 function filtered(){const p=$('#fProd').value,s=$('#fSrc').value,a=$('#fFrom').value,b=$('#fTo').value,t=$('#fTop').value,g=$('#fGrp').value;
   return ALL.filter(x=>(!p||x.product===p)&&(!s||x.source===s)&&(!a||x.date>=a)&&(!b||x.date<=b)&&(!t||x.topic===t)&&
     (!g||(g==='pos'?x.rating>=4:g==='crit'?x.rating<=2:x.rating===3)))}
 function stats(rs){const n=rs.length;if(!n)return null;let p=0,c=0,s=0;const st=[0,0,0,0,0];
   for(const x of rs){s+=x.rating;st[x.rating-1]++;if(x.rating>=4)p++;else if(x.rating<=2)c++}
   const pp=p/n,cc=c/n,tx=rs.filter(x=>x.st&&!x.unc);let tp=0,tc=0;for(const x of tx){if(x.st==='Positive')tp++;else if(x.st==='Critical')tc++}
-  const tn=tx.length;
+  const tn=tx.length,lab=rs.filter(x=>x.st);const grp=x=>x.rating>=4?'Positive':x.rating<=2?'Critical':'Neutral';
   return{n,mean:s/n,rsi:(pp-cc)*100,moe:1.96*Math.sqrt(Math.max(0,(pp+cc-(pp-cc)**2)/n))*100,pos:pp*100,neu:(1-pp-cc)*100,crit:cc*100,crN:c,st,
-    tn,tr:tn?(tp-tc)/tn*100:null,tp:tn?tp/tn*100:0,tneu:tn?(tn-tp-tc)/tn*100:0,tc:tn?tc/tn*100:0}}
-const PCOL=['#ff5500','#1ed760','#bf5af2','#64d2ff'];
-function lighten(h,t){const n=parseInt(h.slice(1),16),f=c=>Math.round(c+(255-c)*t).toString(16).padStart(2,'0');return'#'+f(n>>16)+f(n>>8&255)+f(n&255)}
-function groups(rs){const ap=[...new Set(ALL.map(x=>x.product))].sort(),as=[...new Set(ALL.map(x=>x.source))].sort();
-  const np=new Set(rs.map(x=>x.product)).size,ns=new Set(rs.map(x=>x.source)).size;
+    tn,tr:tn?(tp-tc)/tn*100:null,tp:tn?tp/tn*100:0,tneu:tn?(tn-tp-tc)/tn*100:0,tc:tn?tc/tn*100:0,
+    agree:lab.length?lab.filter(x=>grp(x)===x.st).length/lab.length*100:null}}
+function colorOf(x){const P=PAL[BRAND],ap=[...new Set(ALL.map(y=>y.product))].sort(),as=[...new Set(ALL.map(y=>y.source))].sort();
+  if(groupBy==='source')return P.src[x.source]||P.fb[as.indexOf(x.source)%4];
+  const base=P.prod[x.product]||P.fb[ap.indexOf(x.product)%4];
+  if(groupBy==='ps'&&as.indexOf(x.source)>0)return P.light[x.product]||base;return base}
+function groups(rs){const np=new Set(rs.map(x=>x.product)).size,ns=new Set(rs.map(x=>x.source)).size;
   groupBy=np>1&&ns>1?'ps':np>1?'product':'source';
   const key=x=>groupBy==='ps'?x.product+' · '+x.source:x[groupBy];
-  const col=x=>groupBy==='source'?COL[as.indexOf(x.source)%COL.length]:lighten(PCOL[ap.indexOf(x.product)%PCOL.length],groupBy==='ps'?as.indexOf(x.source)*.5:0);
-  const m=new Map();for(const x of rs){const k=key(x);if(!m.has(k))m.set(k,{k,c:col(x),src:x.source,rs:[]});m.get(k).rs.push(x)}
-  return [...m.values()].sort((a,b)=>groupBy==='ps'?a.src.localeCompare(b.src)||a.k.localeCompare(b.k):a.k.localeCompare(b.k))}
-function compare(list){const s=[...list].sort((a,b)=>b.s.rsi-a.s.rsi),[a,b]=s,d=a.s.rsi-b.s.rsi,m=Math.sqrt(a.s.moe**2+b.s.moe**2);
-  return d<m?`разница ${nf(d)} п. меньше погрешности разницы ±${nf(m,0)} п.`:`${a.k.split(' · ')[0]} впереди на ${nf(d)} п. (погрешность разницы ±${nf(m,0)} п.)`}
+  const m=new Map();for(const x of rs){const k=key(x);if(!m.has(k))m.set(k,{k,c:colorOf(x),src:x.source,prod:x.product,rs:[]});m.get(k).rs.push(x)}
+  const fo=(a,b)=>(b.prod===FOCUS)-(a.prod===FOCUS);
+  return [...m.values()].sort((a,b)=>groupBy==='ps'?a.src.localeCompare(b.src)||fo(a,b):groupBy==='product'?fo(a,b):a.k.localeCompare(b.k))}
+function cmp(a,b){const d=a.rsi-b.rsi,m=Math.sqrt(a.moe**2+b.moe**2);return{d,m,sig:Math.abs(d)>=m}}
 
-function render(){shown=30;const rs=filtered(),G=groups(rs);G.forEach(g=>g.s=stats(g.rs));const all=stats(rs);
-  const d=rs.map(x=>x.date).sort();
-  $('#scope').textContent=all?`N = ${rs.length} · ${ruD(d[0])} – ${ruD(d[d.length-1])} · сравнение: ${groupBy==='ps'?'продукты внутри каждого магазина':groupBy==='product'?'продукты':'магазины'}`:'';
-  if(!all){$('#finding').textContent='Под эти фильтры не попал ни один отзыв. Расширьте период или сбросьте фильтры.';['#kpis','#dist','#struct','#pain','#tb','#distLeg','#dynLeg'].forEach(s=>$(s).innerHTML='');$('#dyn svg').innerHTML='';$('#tCount').textContent='';return}
-  // finding
-  let f;const ok=G.filter(g=>g.s);
-  if(groupBy==='ps'){const bySrc={};for(const g of ok)(bySrc[g.src]=bySrc[g.src]||[]).push(g);
-    f='RSI по звёздам. '+Object.entries(bySrc).map(([s,l])=>`${s}: ${l.map(g=>`${g.k.split(' · ')[0]} ${sg(g.s.rsi)}`).join(', ')}${l.length>1?', '+compare(l):''}.`).join(' ')}
-  else if(ok.length>1){const c=compare(ok);f=`RSI по звёздам: ${ok.map(g=>`${g.k} ${sg(g.s.rsi)}`).join(', ')}; ${c}.`}
+function render(keepShown){if(!keepShown)shown=30;const rs=filtered();
+  const prods=[...new Set(ALL.map(x=>x.product))],want=BRAND==='spotify'?'Spotify':'SoundCloud';FOCUS=prods.includes(want)?want:(prods[0]||'');
+  const comp=prods.find(p=>p!==FOCUS)||null;
+  const G=groups(rs);G.forEach(g=>g.s=stats(g.rs));const ok=G.filter(g=>g.s),all=stats(rs);const d=rs.map(x=>x.date).sort();
+  $('#title').textContent=BRAND==='spotify'?FOCUS:FOCUS+' глазами пользователей';
+  $('#eyebrow').textContent=BRAND==='spotify'?'Отчёт CX'+(comp?' · против '+comp:''):'CX Review Intelligence · практика ИТМО';
+  $('#subtitle').textContent=(comp?'Против '+comp+' · ':'')+'США · App Store и Google Play';
+  $('#meta').textContent=all?`N = ${rs.length} · ${ruD(d[0])} – ${ruD(d[d.length-1])} · сравнение: ${groupBy==='ps'?'продукты внутри каждого магазина':groupBy==='product'?'продукты':'магазины'}`:'';
+  const leg=ok.map(g=>`<span class="chip"><i class="dot" style="background:${g.c}"></i>${esc(g.k)}</span>`).join('');
+  $('#legendTop').innerHTML=BRAND==='soundcloud'?leg:'';$('#legendAct').innerHTML=BRAND==='spotify'?leg:'';
+  eq(rs);
+  if(!all){$('#finding').textContent='Под эти фильтры не попал ни один отзыв. Расширьте период или сбросьте фильтры.';['#kpis','#dist','#struct','#pain','#tb','#distLeg','#dynLeg','#heroNums','#quotes','#cards','#painLeg'].forEach(s=>$(s).innerHTML='');$('#dyn svg').innerHTML='';DYN=[];$('#heroChip').hidden=true;$('#anno').hidden=true;$('#tCount').textContent='';return}
+  const fr=rs.filter(x=>x.product===FOCUS),srcs=[...new Set(rs.map(x=>x.source))].sort();
+  const hn=srcs.map(s=>[s,stats(fr.filter(x=>x.source===s))]).filter(([,v])=>v);
+  $('#heroEyebrow').textContent='Индекс клиентских отзывов · '+FOCUS+' · по звёздам';
+  $('#heroNums').innerHTML=hn.length?hn.map(([s,v])=>`<div><b>${esc(sg(v.rsi))}</b><span>${esc(s)} · N ${v.n}</span></div>`).join(''):`<div><b>—</b><span>нет отзывов ${esc(FOCUS)} в выборке</span></div>`;
+  const chips=[];if(comp)for(const s of srcs){const a=stats(fr.filter(x=>x.source===s)),b=stats(rs.filter(x=>x.product===comp&&x.source===s));if(a&&b){const c=cmp(a,b);chips.push(`${s}: ${c.sig?(c.d>0?FOCUS:comp)+' впереди на '+nf(Math.abs(c.d))+' п.':'разница '+nf(Math.abs(c.d))+' п. меньше погрешности'} (±${nf(c.m,0)} п.)`)}}
+  $('#heroChip').textContent=chips.join(' · ');$('#heroChip').hidden=!chips.length;
+  let f;
+  if(groupBy==='ps'){const by={};for(const g of ok)(by[g.src]=by[g.src]||[]).push(g);
+    f='RSI по звёздам. '+Object.entries(by).map(([s,l])=>{let t=`${s}: ${l.map(g=>`${g.prod} ${sg(g.s.rsi)}`).join(', ')}`;if(l.length>1){const c=cmp(l[0].s,l[1].s);t+=c.sig?`, ${(c.d>0?l[0]:l[1]).prod} впереди на ${nf(Math.abs(c.d))} п. (погрешность разницы ±${nf(c.m,0)} п.)`:`, разница ${nf(Math.abs(c.d))} п. меньше погрешности разницы ±${nf(c.m,0)} п.`}return t+'.'}).join(' ')}
+  else if(ok.length>1){const c=cmp(ok[0].s,ok[1].s);f=`RSI по звёздам: ${ok.map(g=>`${g.k} ${sg(g.s.rsi)}`).join(', ')}; ${c.sig?`${(c.d>0?ok[0]:ok[1]).k} впереди на ${nf(Math.abs(c.d))} п. (погрешность разницы ±${nf(c.m,0)} п.)`:`разница ${nf(Math.abs(c.d))} п. меньше погрешности разницы ±${nf(c.m,0)} п.`}.`}
   else f=`RSI по звёздам ${sg(all.rsi)} (±${nf(all.moe,0)} п.) при N = ${all.n}.`;
-  const prods=[...new Set(rs.map(x=>x.product))];
-  if(prods.length>1){const ps=prods.map(p=>[p,stats(rs.filter(x=>x.product===p))]).filter(([,s])=>s&&s.tr!=null);
-    if(ps.length)f+=` RSI по тексту ниже, чем по звёздам: ${ps.map(([p,s])=>`${p} ${sg(s.tr)} против ${sg(s.rsi)}`).join(', ')}.`}
+  const pp=[...new Set(rs.map(x=>x.product))];
+  if(pp.length>1){const ps=pp.map(p=>[p,stats(rs.filter(x=>x.product===p))]).filter(([,s])=>s&&s.tr!=null);if(ps.length)f+=` RSI по тексту ниже, чем по звёздам: ${ps.map(([p,s])=>`${p} ${sg(s.tr)} против ${sg(s.rsi)}`).join(', ')}.`}
   else if(all.tr!=null)f+=` По тексту RSI ${sg(all.tr)}: ${all.tr<all.rsi?'текст строже звёзд':'текст мягче звёзд'} на ${nf(Math.abs(all.rsi-all.tr))} п.`;
   $('#finding').textContent=f.replace(/\.\./g,'.');
-  // KPIs
-  const K=[['RSI по звёздам',g=>sg(g.s.rsi),g=>`±${nf(g.s.moe,0)} п.`],['Средняя оценка',g=>nf(g.s.mean,2),()=>'из 5★'],['Отзывов, N',g=>String(g.s.n),()=>''],
-    ['Доля критиков',g=>nf(g.s.crit)+'%',g=>`${g.s.crN} отз.`],['RSI по тексту (ИИ)',g=>sg(g.s.tr),g=>g.s.tn?`N = ${g.s.tn}`:'нет разметки']];
+  const K=[['RSI по тексту (ИИ)',g=>sg(g.s.tr),g=>g.s.tn?`N ${g.s.tn}`:'нет разметки'],['Средняя оценка',g=>nf(g.s.mean,2),()=>''],['Доля критиков 1–2★',g=>nf(g.s.crit)+'%',g=>`${g.s.crN} отз.`],['Отзывов, N',g=>String(g.s.n),()=>'']];
   $('#kpis').innerHTML=K.map(([l,v,c])=>`<div class="glass kpi"><div class="l">${l}</div><div class="vals">${ok.map(g=>`<div class="v"><b>${esc(v(g))}</b><span><i class="dot" style="background:${g.c}"></i>${esc(g.k)}${c(g)?' · '+esc(c(g)):''}</span></div>`).join('')}</div></div>`).join('');
-  const leg=ok.map(g=>`<span><i class="dot" style="background:${g.c}"></i>${esc(g.k)}</span>`).join('');
-  $('#distLeg').innerHTML=leg;$('#dynLeg').innerHTML=leg;
-  // distribution
+  const lg2=ok.map(g=>`<span><i class="dot" style="background:${g.c}"></i>${esc(g.k)}</span>`).join('');
+  $('#distLeg').innerHTML=lg2;$('#dynLeg').innerHTML=lg2;$('#painLeg').innerHTML=lg2;
   $('#dist').innerHTML=[5,4,3,2,1].map(s=>`<div class="r"><div class="nm">${s}★</div><div>${ok.map(g=>{const v=g.s.st[s-1]/g.s.n*100;return`<div class="bv"><div class="tr"><i style="width:${v}%;background:${g.c}"></i></div><span>${nf(v)}%</span></div>`}).join('')}</div></div>`).join('');
-  // structure
   const stk=(a,b,c)=>`<div class="stk">${[[a,'var(--pos)'],[b,'var(--neu)'],[c,'var(--crit)']].map(([v,col])=>`<i style="width:${v}%;background:${col}">${v>=9?nf(v,0)+'%':''}</i>`).join('')}</div>`;
-  $('#struct').innerHTML=ok.map(g=>`<div><div class="nm"><i class="dot" style="background:${g.c}"></i>${esc(g.k)}</div><div class="cap">звёзды</div>${stk(g.s.pos,g.s.neu,g.s.crit)}<div class="cap">текст${g.s.tn?'':' — нет разметки'}</div>${g.s.tn?stk(g.s.tp,g.s.tneu,g.s.tc):''}</div>`).join('');
-  // pain points
+  $('#struct').innerHTML=ok.map(g=>`<div><div class="nm"><i class="dot" style="background:${g.c}"></i> ${esc(g.k)}</div><div class="cap">звёзды</div>${stk(g.s.pos,g.s.neu,g.s.crit)}<div class="cap">текст${g.s.tn?'':' — нет разметки'}</div>${g.s.tn?stk(g.s.tp,g.s.tneu,g.s.tc):''}</div>`).join('');
+  $('#structTitle').textContent=all.tr!=null&&all.tr<all.rsi?'Текст строже звёзд':'Звёзды и текст';
   const hasAI=rs.some(x=>x.st),crit=x=>hasAI?x.st==='Critical':x.rating<=2;
   $('#painSub').textContent=hasAI?'Отзывы с критической тональностью текста (ИИ) по основной теме':'Нет ИИ-разметки: берём отзывы с 1–2★';
-  const cnt={};for(const g of ok)for(const x of g.rs)if(crit(x)&&x.topic){cnt[x.topic]=cnt[x.topic]||{};cnt[x.topic][g.k]=(cnt[x.topic][g.k]||0)+1}
-  const tops=Object.entries(cnt).map(([t,o])=>[t,o,Object.values(o).reduce((a,b)=>a+b,0)]).sort((a,b)=>b[2]-a[2]).slice(0,8);
+  const cnt={};for(const g of ok)for(const x of g.rs)if(crit(x)&&x.topic&&!/^general_|^other$/.test(x.topic)){cnt[x.topic]=cnt[x.topic]||{};cnt[x.topic][g.k]=(cnt[x.topic][g.k]||0)+1}
+  const tops=Object.entries(cnt).map(([t,o])=>[t,o,Object.values(o).reduce((a,b)=>a+b,0)]).sort((a,b)=>b[2]-a[2]).slice(0,7);
   const mx=Math.max(1,...tops.flatMap(t=>Object.values(t[1])));
-  $('#pain').innerHTML=tops.length?tops.map(([t,o])=>`<div class="r"><div class="nm">${esc(TOP[t]||t)}</div><div>${ok.map(g=>`<div class="bv"><div class="tr"><i style="width:${(o[g.k]||0)/mx*100}%;background:${g.c}"></i></div><span>${o[g.k]||0}</span></div>`).join('')}</div></div>`).join(''):'<div class="empty">Нет тем: в данных нет колонки topic или нет критических отзывов.</div>';
-  drawDyn(ok);table(rs)}
+  $('#painTitle').textContent=tops.length?'Чаще всего: '+(TOP[tops[0][0]]||tops[0][0]).toLowerCase():'На что жалуются';
+  $('#pain').innerHTML=tops.length?tops.map(([t,o],i)=>`<div class="pi"><span class="n">${i+1}</span><span class="t">${esc(TOP[t]||t)}</span><div class="bars">${ok.map(g=>`<div class="bv"><div class="tr"><i style="width:${(o[g.k]||0)/mx*100}%;background:${g.c}"></i></div><span>${o[g.k]||0}</span></div>`).join('')}</div></div>`).join(''):'<p class="cap">Нет тем: в данных нет колонки topic или нет критических отзывов.</p>';
+  quotes(rs);DYN=ok;drawDyn();conclusions(rs,comp);table(rs)}
 
-let DYN=[];
+function eq(rs){const days=[...new Set(rs.map(x=>x.date))].sort().slice(-9);const n=days.map(d=>rs.filter(x=>x.date===d).length),mx=Math.max(1,...n);
+  $('#eq').innerHTML=(n.length?n:[1,1,1]).map(v=>`<i style="height:${Math.max(8,v/mx*100)}%"></i>`).join('')}
+
+function problem(rs){const fr=rs.filter(x=>x.product===FOCUS);let best=null;
+  for(const s of [...new Set(fr.map(x=>x.source))]){const r=fr.filter(x=>x.source===s),base=stats(r);if(!base)continue;
+    const days=[...new Set(r.map(x=>x.date))].sort();const dd=days.map(d=>{const z=r.filter(x=>x.date===d);return{d,n:z.length,s:z.length>=20?stats(z):null,rs:z}});
+    for(let i=0;i<dd.length;i++){const v=dd[i];if(!v.s)continue;if(!best||v.s.rsi-base.rsi<best.rsi-best.base)best={src:s,rsi:v.s.rsi,base:base.rsi,i,dd,n:v.n}}}
+  if(!best||best.rsi>=best.base-5)return null;
+  let a=best.i,b=best.i;const low=j=>best.dd[j]&&best.dd[j].s&&best.dd[j].s.rsi<best.base-10;
+  while(low(a-1))a--;while(low(b+1))b++;
+  const rr=best.dd.slice(a,b+1).flatMap(x=>x.rs),n=rr.length,rsi=stats(rr).rsi;
+  const tc={};for(const x of rr)if(x.st==='Critical'&&x.topic&&!/^general_|^other$/.test(x.topic))tc[x.topic]=(tc[x.topic]||0)+1;
+  const t2=Object.entries(tc).sort((p,q)=>q[1]-p[1]).slice(0,2),tt=t2[0];
+  return{src:best.src,from:best.dd[a].d,to:best.dd[b].d,rsi,n,base:best.base,topic:tt?tt[0]:null,tcount:tt?tt[1]:0,
+    tlist:t2.map(([k,c])=>`${(TOP[k]||k).toLowerCase()} (${c})`).join(', '),tnames:t2.map(([k])=>'«'+(TOP[k]||k).toLowerCase()+'»').join(' и ')}}
+
 function bucketOf(d,week){if(!week)return d;const t=new Date(d+'T00:00:00');const w=(t.getDay()+6)%7;t.setDate(t.getDate()-w);
   return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
-function drawDyn(G){DYN=G;const s=$('#dyn svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+function drawDyn(){const G=DYN,s=$('#dyn svg'),W=s.clientWidth,H=s.clientHeight;if(!W||!G.length)return;
   const all=G.flatMap(g=>g.rs.map(x=>x.date)).sort();const span=(new Date(all[all.length-1])-new Date(all[0]))/864e5;const week=span>45;
-  $('#dynSub').textContent=`RSI по звёздам за каждый ${week?'неделю':'день'}; столбики снизу — число отзывов. Период считается по всем отзывам, без усреднения дневных значений.`;
   const keys=[...new Set(all.map(d=>bucketOf(d,week)))].sort();
   const ser=G.map(g=>({g,pts:keys.map(k=>{const r=g.rs.filter(x=>bucketOf(x.date,week)===k);const st=r.length?stats(r):null;return{k,n:r.length,v:st?st.rsi:null}})}));
   const vals=ser.flatMap(x=>x.pts.filter(p=>p.v!=null).map(p=>p.v));const lo=Math.min(0,Math.floor(Math.min(...vals)/25)*25);
-  const L=40,R=20,T=16,B=86,ph=H-T-B,pw=W-L-R,X=i=>L+(keys.length>1?i*pw/(keys.length-1):pw/2),Y=v=>T+(100-v)/(100-lo)*ph;
-  let h='';for(let v=lo;v<=100;v+=25)h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
-  const nMax=Math.max(1,...ser.flatMap(x=>x.pts.map(p=>p.n))),bw=Math.max(3,Math.min(14,pw/keys.length/(G.length+1)));
+  const L=40,R=24,T=16,B=86,ph=H-T-B,pw=W-L-R,X=i=>L+(keys.length>1?i*pw/(keys.length-1):pw/2),Y=v=>T+(100-v)/(100-lo)*ph;
+  let h='';const pr=week?null:problem(G.flatMap(g=>g.rs));
+  if(pr){const i0=keys.indexOf(pr.from),i1=keys.indexOf(pr.to);if(i0>=0&&i1>=0){const st=keys.length>1?pw/(keys.length-1):pw;h+=`<rect x="${X(i0)-st*.4}" y="${T-6}" width="${X(i1)-X(i0)+st*.8}" height="${ph+12}" rx="14" fill="var(--acc)" opacity=".12" stroke="var(--acc)" stroke-opacity=".5" stroke-dasharray="4 4"/>`}}
+  for(let v=lo;v<=100;v+=25)h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--track)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  const nMax=Math.max(1,...ser.flatMap(x=>x.pts.map(p=>p.n))),bw=Math.max(3,Math.min(12,pw/keys.length/(G.length+1)));
   const every=W<520?Math.ceil(keys.length/4):Math.ceil(keys.length/12);
-  keys.forEach((k,i)=>{ser.forEach((x,j)=>{const n=x.pts[i].n;const bh=n/nMax*34;h+=`<rect x="${X(i)-bw*G.length/2+j*bw}" y="${H-B+52-bh}" width="${bw-1}" height="${bh}" rx="2" fill="${x.g.c}" opacity=".55"><title>${esc(x.g.k)}: N ${n}</title></rect>`});
+  keys.forEach((k,i)=>{ser.forEach((x,j)=>{const n=x.pts[i].n;const bh=n/nMax*34;h+=`<rect x="${X(i)-bw*G.length/2+j*bw}" y="${H-B+52-bh}" width="${bw-1}" height="${bh}" rx="2" fill="${x.g.c}" opacity=".6"><title>${esc(x.g.k)}: N ${n}</title></rect>`});
     if(i%every===0)h+=`<text x="${X(i)}" y="${H-B+18}" text-anchor="middle">${k.slice(8,10)}.${k.slice(5,7)}</text>`});
   h+=`<text x="${L}" y="${H-6}">Число отзывов за ${week?'неделю':'день'}</text>`;
   for(const x of ser){const p=x.pts.map((q,i)=>q.v==null?null:[X(i),Y(q.v),q]).filter(Boolean);
     h+=`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${x.g.c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
-    for(const [px,py,q] of p)h+=`<circle cx="${px}" cy="${py}" r="${q.n<20?3.5:5}" fill="var(--bg)" stroke="${x.g.c}" stroke-width="2.5"><title>${esc(x.g.k)} · ${esc(ruD(q.k))}: RSI ${esc(sg(q.v))}, N ${q.n}${q.n<20?' (мало отзывов)':''}</title></circle>`;
-    const last=p[p.length-1];if(last&&W>=520)h+=`<text x="${Math.min(last[0]+8,W-4)}" y="${last[1]-10}" text-anchor="${last[0]+60>W?'end':'start'}" style="fill:${x.g.c}">${esc(sg(last[2].v))}</text>`}
-  s.innerHTML=h}
-const ro=new ResizeObserver(()=>drawDyn(DYN));ro.observe($('#dyn'));
+    for(const [px,py,q] of p)h+=`<circle cx="${px}" cy="${py}" r="${q.n<20?3.5:5}" fill="var(--bg)" stroke="${x.g.c}" stroke-width="2.5"><title>${esc(x.g.k)} · ${esc(ruD(q.k))}: RSI ${esc(sg(q.v))}, N ${q.n}${q.n<20?' (мало отзывов)':''}</title></circle>`}
+  s.innerHTML=h;
+  $('#dynSub').textContent=`RSI по звёздам за каждый ${week?'неделю':'день'}; столбики снизу — число отзывов. Мелкие точки — дни с N < 20. Дневные индексы не усредняются: период считается по всем отзывам сразу.`;
+  const an=$('#anno'),per=pr?(pr.from===pr.to?dm(pr.from):dm(pr.from)+'–'+dm(pr.to)):'';
+  if(pr){$('#dynTitle').textContent=`${FOCUS} проседал ${per} в ${pr.src}`;
+    an.textContent=`${pr.src}, ${per}: RSI ${sg(pr.rsi)} при среднем ${sg(pr.base)}, N ${pr.n}${pr.topic?` · чаще всего жалобы: ${pr.tlist}`:''}`;an.hidden=false}
+  else{$('#dynTitle').textContent=`${FOCUS}: без резких провалов`;an.hidden=true}}
+const ro=new ResizeObserver(()=>{if(DYN.length)drawDyn()});ro.observe($('#dyn'));
+
+function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
+function quotes(rs){const mm=rs.filter(x=>x.st&&((x.rating>=4&&x.st==='Critical')||(x.rating<=2&&x.st==='Positive')));
+  const byP={};for(const x of mm)byP[x.product]=(byP[x.product]||0)+1;
+  $('#mmTitle').textContent=mm.length?`${mm.length} ${plural(mm.length,'отзыв','отзыва','отзывов')}, где оценка и текст спорят`:'Оценка и текст спорят';
+  $('#mmSub').textContent=mm.length?Object.entries(byP).map(([p,n])=>`${p}: ${n}`).join(' · ')+'. Высокая оценка при жалобе в тексте или низкая при похвале; такие отзывы искажают RSI по звёздам.':'В текущей выборке таких отзывов нет или нет ИИ-разметки.';
+  const txt=x=>(x.text||x.title).replace(/\s+/g,' ').trim();
+  const pick=mm.filter(x=>txt(x).length>=8&&txt(x).length<=90).sort((a,b)=>(b.product===FOCUS)-(a.product===FOCUS)||txt(a).length-txt(b).length).slice(0,3);
+  const box=$('#quotes');box.innerHTML='';
+  for(const x of pick){const d=document.createElement('div');d.className='quote';const q=document.createElement('q');q.textContent=txt(x);d.appendChild(q);
+    const m=document.createElement('div');m.className='m';const a=document.createElement('span');a.textContent=`${x.product} · ${x.source} · ${x.rating}★`;
+    const t=document.createElement('span');t.className='tag';t.textContent=`текст: ${x.st==='Critical'?'критика':'похвала'}${x.topic?' · '+(TOP[x.topic]||x.topic).toLowerCase():''}`;m.append(a,t);d.appendChild(m);box.appendChild(d)}}
+
+function conclusions(rs,comp){const srcs=[...new Set(rs.map(x=>x.source))].sort(),seen=[],hyp=[],cannot=[];
+  for(const s of srcs){const a=stats(rs.filter(x=>x.product===FOCUS&&x.source===s)),b=comp?stats(rs.filter(x=>x.product===comp&&x.source===s)):null;
+    if(a&&b){const c=cmp(a,b);seen.push(`${s}: ${FOCUS} ${sg(a.rsi)} против ${sg(b.rsi)} у ${comp}. ${c.sig?(c.d>0?FOCUS:comp)+' впереди на '+nf(Math.abs(c.d))+' п. (погрешность разницы ±'+nf(c.m,0)+' п.).':'На равных: разница '+nf(Math.abs(c.d))+' п. при погрешности ±'+nf(c.m,0)+' п.'}`);
+      if(!c.sig)cannot.push(`Что ${c.d>=0?FOCUS:comp} лучше в ${s}: разница меньше погрешности.`)}
+    else if(a)seen.push(`${s}: ${FOCUS} ${sg(a.rsi)} (±${nf(a.moe,0)} п.), N ${a.n}.`)}
+  const pr=problem(rs);if(pr)seen.push(`Проблемный период: ${pr.src}, ${pr.from===pr.to?dm(pr.from):dm(pr.from)+'–'+dm(pr.to)}, RSI ${sg(pr.rsi)} при среднем ${sg(pr.base)}${pr.topic?'; чаще всего жалобы: '+pr.tlist:''}.`);
+  if(!seen.length)seen.push(`В выборке нет отзывов ${FOCUS}.`);
+  const hasAI=rs.some(x=>x.st),used=new Set();
+  for(const p of [FOCUS,comp].filter(Boolean)){const c={};for(const x of rs)if(x.product===p&&(hasAI?x.st==='Critical':x.rating<=2)&&x.topic&&!/^general_|^other$/.test(x.topic))c[x.topic]=(c[x.topic]||0)+1;
+    const t=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2);if(!t.length)continue;
+    const hk=(t.find(([k])=>!used.has(k))||t[0])[0];used.add(hk);
+    hyp.push(`${p}: чаще всего ${t.map(([k,n])=>`${(TOP[k]||k).toLowerCase()} (${n})`).join(' и ')}. Гипотеза по теме «${(TOP[hk]||hk).toLowerCase()}»: ${HYP[hk]||'проверить причину на продуктовых данных'}.`)}
+  if(!hyp.length)hyp.push('Мало критических отзывов с темами: расширьте выборку или загрузите CSV с ИИ-разметкой.');
+  cannot.push(pr&&pr.topic?`Что провал ${pr.from===pr.to?dm(pr.from):dm(pr.from)+'–'+dm(pr.to)} вызван темами ${pr.tnames}: по отзывам видно только совпадение по времени.`:'Причинность: по отзывам видно только совпадения по времени.');
+  const d=rs.map(x=>x.date).sort();cannot.push(`Что так думают все пользователи: ${rs.length} ${plural(rs.length,'отзыв','отзыва','отзывов')} за ${dm(d[0])}–${dm(d[d.length-1])}, пишут в основном самые довольные и самые недовольные.`);
+  const all=stats(rs);if(all&&all.agree!=null)cannot.push(`Что ИИ размечает без ошибок: классы по тексту совпали с группами по звёздам в ${nf(all.agree,0)}% отзывов.`);
+  const card=(n,t,l,a)=>`<div class="cc ${a?'a':'glass'}"><div class="no">${n}</div><h3>${t}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  $('#cards').innerHTML=card('01','Что видно',seen,true)+card('02','Что чаще упоминают и что проверить',hyp)+card('03','Чего утверждать нельзя',cannot)}
 
 function table(rs){const q=$('#fQ').value.trim().toLowerCase();const r=rs.filter(x=>!q||(x.title+' '+x.text).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
   $('#tCount').textContent=`${Math.min(shown,r.length)} из ${r.length}`;$('#more').hidden=shown>=r.length;
-  $('#tb').innerHTML=r.slice(0,shown).map(x=>{const s=ST[x.st];return`<tr><td class="n" data-l="Дата">${esc(ruD(x.date))}</td><td data-l="Источник">${esc(x.source)}</td><td class="n" data-l="Оценка">${'★'.repeat(x.rating)}</td>`+
+  $('#tb').innerHTML=r.slice(0,shown).map(x=>{const s=ST[x.st];return`<tr><td class="n" data-l="Дата">${esc(ruD(x.date))}</td><td data-l="Продукт">${esc(x.product)} · ${esc(x.source)}</td><td class="n" data-l="Оценка">${'★'.repeat(x.rating)}</td>`+
     `<td data-l="Текст (ИИ)">${s?`<span class="pill" style="background:color-mix(in srgb,${s[1]} 22%,transparent);color:${s[1]}">${s[0]}</span>`:'—'}</td><td data-l="Тема">${esc(TOP[x.topic]||x.topic||'—')}</td>`+
     `<td data-l="Отзыв">${x.title?`<b>${esc(x.title)}</b> `:''}${esc(x.text.length>280?x.text.slice(0,280)+'…':x.text)}</td></tr>`}).join('')}
 
@@ -256,15 +441,44 @@ function quality(){const src=[...new Set(ALL.map(x=>x.product+' · '+x.source))]
   $('#qual').innerHTML=[['Строк в файлах',Q.raw],['Дубликатов удалено',Q.dup],['Невалидных оценок',Q.bad],['Без даты',Q.nodate],['Без текста',Q.empty],['В анализе',Q.n]].map(([l,v])=>`<div><b>${v}</b><span class="cap">${l}</span></div>`).join('')+
   `<div style="grid-column:1/-1"><span class="cap">Период: ${esc(ruD(d[0]))} – ${esc(ruD(d[d.length-1]))} · Массивы: ${esc(src.join(', '))}</span></div>`}
 
-['#fProd','#fSrc','#fFrom','#fTo','#fTop','#fGrp'].forEach(s=>$(s).addEventListener('change',render));
+let MC=[];
+function manual(){const byId=new Map(ALL.map(x=>[x.id,x]));MC=MANUAL.map(i=>byId.get(i)).filter(Boolean);
+  if(MC.length<10){const mm=ALL.filter(x=>x.st&&((x.rating>=4&&x.st==='Critical')||(x.rating<=2&&x.st==='Positive'))&&!MC.includes(x));
+    let s=42;const rnd=()=>(s=s*16807%2147483647)/2147483647;const rest=ALL.filter(x=>x.st&&!mm.includes(x)&&!MC.includes(x));
+    MC=MC.concat(mm.slice(0,Math.max(0,5-MC.length)));while(MC.length<10&&rest.length)MC.push(rest.splice(Math.floor(rnd()*rest.length),1)[0])}
+  let saved={};try{saved=JSON.parse(read('cx-manual')||'{}')}catch(e){}
+  const body=$('#mcBody');body.innerHTML='';
+  const score=()=>{const done=MC.filter(x=>saved[x.id]);const ok=done.filter(x=>saved[x.id]===x.st).length;
+    $('#mcScore').textContent=done.length?`Совпало с ИИ: ${ok} из ${done.length} заполненных`:'Совпало с ИИ: заполните колонку «Вручную»'};
+  MC.forEach((x,i)=>{const tr=document.createElement('tr');const s=ST[x.st]||['—','var(--ink3)'];
+    tr.innerHTML=`<td class="n" data-l="№">${i+1}</td><td class="n" data-l="Источник">${esc(x.product)} · ${esc(x.source)} · ${x.rating}★</td><td data-l="Отзыв"></td><td data-l="ИИ"><span class="pill" style="background:color-mix(in srgb,${s[1]} 22%,transparent);color:${s[1]}">${s[0]}</span><div class="cap">${esc(TOP[x.topic]||x.topic||'')}</div></td><td data-l="Вручную"></td>`;
+    tr.children[2].textContent=(x.title?x.title+' — ':'')+(x.text.length>220?x.text.slice(0,220)+'…':x.text);
+    const sel=document.createElement('select');sel.className='mc-sel';sel.id='mc-'+i;sel.setAttribute('aria-label','Тональность вручную, отзыв '+(i+1));
+    sel.innerHTML='<option value="">—</option><option value="Positive">Позитивный</option><option value="Neutral">Нейтральный</option><option value="Critical">Критический</option>';
+    sel.value=saved[x.id]||'';sel.addEventListener('change',()=>{if(sel.value)saved[x.id]=sel.value;else delete saved[x.id];store('cx-manual',JSON.stringify(saved));score()});
+    tr.children[4].appendChild(sel);body.appendChild(tr)});
+  score();
+  $('#mcReset').onclick=()=>{saved={};store('cx-manual','{}');body.querySelectorAll('select').forEach(s=>s.value='');score()}}
+
+const pop=$('#pop'),egg=$('#egg'),img=$('#eggImg');
+const openEgg=()=>{if(!img.getAttribute('src'))img.src='assets/ebk-easter-egg.jpg';pop.classList.add('on')};
+const closeEgg=()=>pop.classList.remove('on');
+egg.addEventListener('click',()=>pop.classList.contains('on')?closeEgg():openEgg());
+if(matchMedia('(hover:hover)').matches)egg.addEventListener('mouseenter',openEgg);
+pop.addEventListener('click',closeEgg);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEgg()});
+
+['#fProd','#fSrc','#fFrom','#fTo','#fTop','#fGrp'].forEach(s=>$(s).addEventListener('change',()=>render()));
 $('#fQ').addEventListener('input',()=>{shown=30;table(filtered())});
 $('#more').addEventListener('click',()=>{shown+=30;table(filtered())});
 $('#reset').addEventListener('click',()=>{['#fProd','#fSrc','#fTop','#fGrp'].forEach(s=>$(s).value='');$('#fQ').value='';setup();render()});
+$('#tSC').addEventListener('click',()=>setBrand('soundcloud',true));$('#tSP').addEventListener('click',()=>setBrand('spotify',true));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='spotify'||h==='soundcloud')setBrand(h,false)});
 $('#file').addEventListener('change',async e=>{const fs=[...e.target.files];if(!fs.length)return;
-  try{const parts=await Promise.all(fs.map(async f=>toRows(await f.text(),f.name)));load(parts);quality();$('#fileMsg').textContent=`Загружено файлов: ${fs.length}`}
+  try{const parts=await Promise.all(fs.map(async f=>toRows(await f.text(),f.name)));load(parts);$('#fileMsg').textContent=`Загружено файлов: ${fs.length}`}
   catch(err){$('#fileMsg').textContent='Не удалось прочитать CSV: '+err.message}e.target.value=''});
-$('#orig').addEventListener('click',()=>{if(ORIG){load([ORIG]);quality();$('#fileMsg').textContent='Исходные данные'}});
-fetch('data.csv').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{ORIG=toRows(t,'data.csv');load([ORIG]);quality()})
+$('#orig').addEventListener('click',()=>{if(ORIG){load([ORIG]);$('#fileMsg').textContent='Исходные данные'}});
+const h0=location.hash.slice(1);setBrand(h0==='spotify'||h0==='soundcloud'?h0:(read('cx-brand')||'soundcloud'),false);
+fetch('data.csv').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{ORIG=toRows(t,'data.csv');load([ORIG])})
   .catch(()=>{$('#finding').textContent='Не удалось загрузить data.csv. Загрузите CSV вручную в блоке «Данные».'});
 }
 </script>
